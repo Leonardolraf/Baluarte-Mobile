@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { MAX_UPLOAD_BYTES } from '../../lib/upload';
 import { SHA, analysis, fakeCollaborator, renderCollaborator } from '../../test-utils/collaborator';
@@ -302,5 +302,89 @@ describe('Analisar anexo', () => {
     expect(screen.getByText('Limite de análises por hora atingido. Tente novamente mais tarde.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Escolher outro arquivo' })).toBeOnTheScreen();
+  });
+
+  it('veredito indefinido e o VirusTotal marcou: avisa para tratar como ameaça', async () => {
+    const value = fakeCollaborator({
+      analysis: {
+        status: 'done',
+        result: analysis({
+          verdict: undefined,
+          threat: undefined,
+          secondOpinion: { source: 'VirusTotal', status: 'suspicious', detections: 2, total: 70, message: 'x' },
+        }),
+      },
+    });
+    await renderCollaborator(value);
+
+    expect(screen.getByText('Resultado desconhecido')).toBeOnTheScreen();
+    expect(screen.getByText(/O VirusTotal marcou este arquivo como suspeito/)).toBeOnTheScreen();
+  });
+
+  it('falha do seletor depois do resultado aparece, e some ao escolher com sucesso', async () => {
+    const value = fakeCollaborator({ analysis: { status: 'done', result: analysis() } });
+    getDocumentAsync.mockRejectedValueOnce(new Error('seletor'));
+    await renderCollaborator(value);
+
+    await choose('Analisar outro arquivo');
+    expect(
+      await screen.findByText('Não foi possível abrir o seletor de arquivos. Tente de novo.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('Nenhuma ameaça encontrada')).toBeOnTheScreen();
+
+    picks({ name: 'ok.pdf', size: 10 });
+    await choose('Analisar outro arquivo');
+    await waitFor(() => expect(value.analyze).toHaveBeenCalled());
+    expect(
+      screen.queryByText('Não foi possível abrir o seletor de arquivos. Tente de novo.'),
+    ).not.toBeOnTheScreen();
+  });
+
+  it('falha do seletor no estado de erro aparece, e some ao fechar o seletor', async () => {
+    const value = fakeCollaborator({
+      analysis: {
+        status: 'error',
+        file: { uri: 'file:///x', name: 'x.pdf' },
+        error: { code: 'REDE', message: 'Sem conexão com o servidor.', retryable: true },
+      },
+    });
+    getDocumentAsync.mockRejectedValueOnce(new Error('seletor'));
+    await renderCollaborator(value);
+
+    await choose('Escolher outro arquivo');
+    expect(
+      await screen.findByText('Não foi possível abrir o seletor de arquivos. Tente de novo.'),
+    ).toBeOnTheScreen();
+
+    getDocumentAsync.mockResolvedValueOnce({ canceled: true, assets: null });
+    await choose('Escolher outro arquivo');
+    await waitFor(() =>
+      expect(
+        screen.queryByText('Não foi possível abrir o seletor de arquivos. Tente de novo.'),
+      ).not.toBeOnTheScreen(),
+    );
+    expect(value.analyze).not.toHaveBeenCalled();
+  });
+
+  it('dois toques rápidos abrem um seletor só', async () => {
+    let resolvePick: (result: DocumentPicker.DocumentPickerResult) => void = () => {};
+    getDocumentAsync.mockImplementationOnce(
+      () => new Promise((resolve) => {
+        resolvePick = resolve;
+      }),
+    );
+    const value = fakeCollaborator();
+    await renderCollaborator(value);
+
+    // O seletor fica aberto (promessa pendente) entre os dois toques.
+    const button = screen.getByRole('button', { name: 'Escolher arquivo' });
+    await act(async () => {
+      button.props.onClick?.();
+      button.props.onClick?.();
+      expect(getDocumentAsync).toHaveBeenCalledTimes(1);
+      resolvePick({ canceled: true, assets: null });
+    });
+    expect(getDocumentAsync).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Escolher arquivo' })).toBeEnabled());
   });
 });
