@@ -9,7 +9,7 @@ import type {
   CampaignRepository,
   NoticeRepository,
 } from '../../data/repository';
-import { AUTH_MESSAGES, canAccessCampaigns, type AuthResult } from '../auth';
+import { AUTH_MESSAGES, type AuthResult } from '../auth';
 import type { Asset, Campaign, MonitoringNotice, NewCampaignInput, User } from '../../types';
 import { ApiError, NetworkError, request } from './client';
 import {
@@ -72,14 +72,8 @@ export const apiAuthRepository: AuthRepository = {
     }
 
     await tokenStore.set(login.token);
-    const user = await loadUser(login);
-
-    // RBAC igual ao app demo: campanhas são de Administrador e Analista.
-    if (!canAccessCampaigns(user.role)) {
-      await this.signOut();
-      return { ok: false, error: AUTH_MESSAGES.collaboratorDenied };
-    }
-    return { ok: true, user };
+    // Os três perfis entram; o perfil escolhe a pilha e o servidor barra cada rota com 403.
+    return { ok: true, user: await loadUser(login) };
   },
 
   async signOut() {
@@ -96,9 +90,8 @@ export const apiAuthRepository: AuthRepository = {
     const token = await tokenStore.get();
     if (!token) return null;
     try {
-      const me = await request<BackendMeData>('/me');
-      const user = userFromMe(me);
-      return canAccessCampaigns(user.role) ? user : null;
+      // Qualquer perfil volta logado (o Colaborador inclusive); o token fica.
+      return userFromMe(await request<BackendMeData>('/me'));
     } catch (error) {
       // DEFAULT SEGURO: só uma rejeição de autenticação de verdade — HTTP 401
       // (token morto/expirado, sessão encerrada, usuário removido) — limpa o

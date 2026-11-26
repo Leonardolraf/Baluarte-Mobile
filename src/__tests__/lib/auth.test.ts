@@ -23,11 +23,9 @@ describe('lib/auth — autenticação simulada', () => {
     expect(analyst.ok && analyst.user.role).toBe('analyst');
   });
 
-  it('bloqueia o Colaborador (RBAC: campanhas só para Administrador e Analista)', () => {
-    expect(authenticate('colaborador@empresa.com', 'senha-forte')).toEqual({
-      ok: false,
-      error: 'O perfil Colaborador não tem acesso às campanhas neste app.',
-    });
+  it('o Colaborador também entra; campanhas continuam só de Administrador e Analista', () => {
+    const collaborator = authenticate('colaborador@empresa.com', 'senha-forte');
+    expect(collaborator.ok && collaborator.user.role).toBe('collaborator');
     expect(canAccessCampaigns('admin')).toBe(true);
     expect(canAccessCampaigns('analyst')).toBe(true);
     expect(canAccessCampaigns('collaborator')).toBe(false);

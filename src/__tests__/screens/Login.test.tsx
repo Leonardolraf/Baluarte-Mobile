@@ -47,15 +47,14 @@ describe('Login', () => {
     expect(screen.queryByText('Campanhas')).not.toBeOnTheScreen();
   });
 
-  it('bloqueia o perfil Colaborador (RBAC)', async () => {
+  it('Colaborador entra e cai em Analisar anexo, sem as campanhas', async () => {
     await renderApp();
 
     await fillAndSubmit('colaborador@empresa.com', 'senha-forte');
 
-    expect(
-      screen.getByText('O perfil Colaborador não tem acesso às campanhas neste app.'),
-    ).toBeOnTheScreen();
+    expect(await screen.findByText('Analisar anexo')).toBeOnTheScreen();
     expect(screen.queryByText('Campanhas')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Entrar no Baluarte')).not.toBeOnTheScreen();
   });
 
   it('administrador com senha válida entra na Home', async () => {
