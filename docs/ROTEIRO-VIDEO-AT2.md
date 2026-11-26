@@ -13,9 +13,9 @@ Gravação em **modo API, no APK** (perfil `preview` do EAS), com o backend real
 
 **0–5 s, Login.** A conta Colaborador de teste já preenchida; toque em Entrar e a tela **Analisar anexo** abre direto (sem aviso de monitoramento, ver preparação).
 
-**5–18 s, Analisar anexo.** Toque em escolher arquivo, abra Downloads e pegue o `.zip` com o EICAR. Mostre o estado de envio e pare no resultado: a mensagem do servidor ("Ameaça encontrada: …"), o **nome da assinatura** como o servidor mandar, o **SHA-256** e a linha do **VirusTotal**. Segure o resultado uns 3 s, é o corte que prova funcionamento. <!-- conferir na integração: rótulos do botão, do estado de envio e dos campos do resultado -->
+**5–18 s, Analisar anexo.** Toque em **Escolher arquivo**, abra Downloads e pegue o `.zip` com o EICAR. Mostre o estado "Analisando o arquivo" e pare no resultado: a mensagem do servidor ("Ameaça encontrada: …"), o **nome da assinatura** como o servidor mandar, o **SHA-256** e a linha do **VirusTotal**. Segure o resultado uns 3 s, é o corte que prova funcionamento. Os campos aparecem como **Detecção**, **SHA-256** e o cartão **Segunda opinião: VirusTotal**.
 
-**18–23 s, Histórico.** Abra o Histórico: a análise que acabou de ser feita aparece no topo. <!-- conferir na integração: como se chega ao Histórico a partir do resultado -->
+**18–23 s, Histórico.** Toque em **Ver histórico**, logo abaixo do resultado: a análise que acabou de ser feita aparece no topo.
 
 **23–30 s, portal web.** No navegador, já logado como Administrador, abra `/dashboard`. O backend soma os arquivos com ameaça dos últimos 30 dias ao Crítico do risco técnico (`dashboard.service.ts`, `sev['Crítico'] += arquivosMaliciosos`). Na tela isso aparece no cartão **Críticas** ("inclui N arquivo com ameaça") e no rodapé da **Distribuição por severidade** ("Crítico inclui …"). Se sobrar tempo, `/files` mostra a mesma análise com o nome do colaborador.
 

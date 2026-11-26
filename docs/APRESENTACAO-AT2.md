@@ -16,7 +16,7 @@ A entrega anterior só tinha o console de **Administrador e Analista** (campanha
 - **Histórico**: filtrado no servidor pelo dono do token; o app não manda id de usuário.
 - **RBAC**: decidido no servidor (403 nas rotas de operador); o app só escolhe quais telas mostrar.
 - **Risco da empresa**: o arquivo com ameaça entra no Crítico do risco técnico, no portal web.
-- **Texto do resultado**: vem do servidor. Sem detecção, "Nenhuma ameaça conhecida encontrada", nunca "seguro".
+- **Texto do resultado**: a mensagem vem do servidor. Sem detecção, o título é "Nenhuma ameaça encontrada", com a ressalva de que isso não garante que o arquivo é seguro.
 
 ## O que é mock
 
@@ -29,4 +29,3 @@ O **modo demo** (sem a variável da API): login simulado e uma regra fixa, **nom
 - **Sem detecção não é garantia.** O antivírus responde pelas ameaças que conhece; a tela diz isso.
 - O modo (API ou demo) é fixado no build; o APK da demonstração é modo API.
 
-<!-- conferir na integração: nomes das telas e textos citados batem com o app final -->

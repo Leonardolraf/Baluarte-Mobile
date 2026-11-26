@@ -1,5 +1,7 @@
 # Especificação — App Baluarte (Programação de App)
 
+> **Atenção:** as seções iniciais são da entrega anterior (Treinamento e redefinição de senha não estão mais no app). O contrato da AT2-N2 está na seção "AT2 — Contrato do Colaborador", no fim.
+
 App mobile em **React Native + Expo + TypeScript** com as mesmas telas pedidas pelo professor (Login, Home, Detalhes, Agendar com troca de estado da categoria), no **tema e com os dados do Baluarte** — módulo de **phishing simulado** da plataforma de cibersegurança do TCC. O professor aprovou o uso do Baluarte.
 
 Correspondência com o GamePlay: categorias → **modelos de e-mail**; partidas agendadas → **campanhas**; Detalhes do servidor → **Detalhes da campanha**; jogadores → **destinatários**; Disponível/Ocupado → **etapas** (Reportou, Clicou…); Agendar partida → **Nova campanha**; servidor → **grupo-alvo**; descrição → **destinatários**.

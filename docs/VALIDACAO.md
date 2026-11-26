@@ -1,5 +1,7 @@
 # Validação — Baluarte (app mobile)
 
+> **Registro histórico da entrega anterior.** Os números e as telas aqui são daquela época; o estado atual está no README.
+
 **Data:** 23/09/2026 · **Ambiente:** Windows 11 Pro, Node 24.16.0, npm 11.13.0, expo-doctor 1.20.4
 
 O app foi construído, validado por um revisor independente (que reprovou a primeira versão com 1 achado médio e 12 baixos), corrigido (14 itens) e passou pela checagem final abaixo.

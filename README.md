@@ -37,9 +37,9 @@ Os scripts fixam o Metro na porta **8083**, então o app roda junto com o GamePl
 
 **Expo Go:** o app está no **SDK 57**, e o Expo Go da loja já está no SDK 58, que não abre projeto do SDK 57. Por isso a demonstração no celular é pelo APK, não pelo Expo Go. O SDK não foi atualizado de propósito, para não arriscar os testes e o APK perto da entrega.
 
-**Módulos nativos:** além de `expo-secure-store` (token no modo API), a AT2 acrescenta **`expo-document-picker`** (escolher o anexo no aparelho), instalado com `npx expo install` na versão do SDK 57. <!-- conferir na integração: expo-document-picker no package.json e no app.json -->
+**Módulos nativos:** além de `expo-secure-store` (token no modo API), a AT2 acrescenta **`expo-document-picker`** (escolher o anexo no aparelho), instalado com `npx expo install` na versão do SDK 57. Não precisa de plugin no `app.json`.
 
-No navegador, cada tela tem URL própria (`/campanhas`, `/campanhas/nova`, `/campanhas/camp-001`, `/ativos`, `/ativos/:id`…) e o botão Voltar do navegador navega dentro do app. <!-- conferir na integração: URLs da pilha do Colaborador em src/routes/linking.ts --> A sessão e as campanhas criadas ficam só em memória: recarregar a página volta ao Login e, depois de entrar, o app reabre a tela da URL (com a Home embaixo). Para servir o `dist/` gerado pelo `export:web` num servidor estático, ative o fallback de SPA (todas as rotas entregam o `index.html`), por exemplo `npx serve -s dist`.
+No navegador, cada tela tem URL própria (`/campanhas`, `/campanhas/nova`, `/campanhas/camp-001`, `/ativos`, `/ativos/:id`… e, para o Colaborador, `/analisar` e `/historico`) e o botão Voltar do navegador navega dentro do app. A sessão e as campanhas criadas ficam só em memória: recarregar a página volta ao Login e, depois de entrar, o app reabre a tela da URL (com a Home embaixo). Para servir o `dist/` gerado pelo `export:web` num servidor estático, ative o fallback de SPA (todas as rotas entregam o `index.html`), por exemplo `npx serve -s dist`.
 
 ## Contas de demonstração
 
@@ -51,7 +51,7 @@ A autenticação é **simulada** e o código **não tem nenhuma senha fixa**: va
 | `analista@empresa.com` | Rafael Nunes | Analista · TI | entra |
 | `colaborador@empresa.com` | João Pereira | Colaborador · Comercial | entra na pilha do Colaborador (Analisar anexo e Histórico) |
 
-Como no produto web, campanhas e ativos são só de Administrador e Analista. Desde a AT2 o Colaborador não é mais barrado no login: ele cai numa pilha própria, sem campanhas nem ativos, que começa em **Analisar anexo**. O app só escolhe a pilha pelo perfil; quem decide o acesso de verdade é o servidor (403 nas rotas de operador). Para trocar de conta, toque no avatar e confirme a saída. <!-- conferir na integração: saída da conta na pilha do Colaborador -->
+Como no produto web, campanhas e ativos são só de Administrador e Analista. Desde a AT2 o Colaborador não é mais barrado no login: ele cai numa pilha própria, sem campanhas nem ativos, que começa em **Analisar anexo**. O app só escolhe a pilha pelo perfil; quem decide o acesso de verdade é o servidor (403 nas rotas de operador). Para trocar de conta, toque no avatar e confirme a saída.
 
 Os dados são os do produto (arquivo `baluarte-frontend/src/mocks/data.ts` do repositório [Leonardolraf/Baluarte](https://github.com/Leonardolraf/Baluarte)), guardados em memória: as datas das campanhas são relativas a **hoje às 09:00**, então a lista sempre parece atual. No modo demo nada é enviado de verdade: nem e-mail de campanha, nem arquivo para análise.
 
@@ -65,10 +65,8 @@ O problema: o funcionário recebe um e-mail com anexo e não sabe se pode abrir.
 2. **Analisar anexo** (tela inicial do Colaborador): a tela orienta a salvar o anexo no aparelho **sem abrir** e escolher o arquivo aqui.
 3. **Escolher arquivo** pelo seletor do sistema (`expo-document-picker`). O app recusa arquivo acima de **50 MB** antes de enviar (`src/lib/upload.ts`; o servidor aceita até 250 MB).
 4. **Enviando**: o arquivo sobe e o servidor analisa. Dá para cancelar; enquanto há uma análise em curso, o app não deixa mandar outra.
-5. **Resultado**: o texto vem do servidor, com o nome da assinatura quando há detecção, o **SHA-256** do arquivo e a segunda opinião do **VirusTotal** (que aparece mesmo quando está indisponível ou desligada). Sem detecção, a tela diz **"Nenhuma ameaça conhecida encontrada"**, nunca "limpo" ou "seguro": o antivírus só sabe das ameaças que conhece.
+5. **Resultado**: o texto vem do servidor, com o nome da assinatura quando há detecção, o **SHA-256** do arquivo e a segunda opinião do **VirusTotal** (que aparece mesmo quando está indisponível ou desligada). Sem detecção, o título é **"Nenhuma ameaça encontrada"**, com a mensagem do servidor ("Nenhuma ameaça conhecida encontrada") e a ressalva de que isso não garante que o arquivo é seguro; nunca "limpo". Há também "Análise incompleta" (o antivírus não leu o arquivo inteiro e o servidor tratou como ameaça por precaução) e "Resultado desconhecido", quando a resposta não traz o veredito.
 6. **Histórico**: as análises do próprio colaborador, da mais recente para a mais antiga, paginadas.
-
-<!-- conferir na integração: nomes das telas (AnalyzeFile / Analyses), textos de orientação, botão cancelar e rótulos do resultado -->
 
 **O que é real e o que é mock:**
 
@@ -76,10 +74,10 @@ O problema: o funcionário recebe um e-mail com anexo e não sabe se pode abrir.
 |---|---|---|
 | Login e perfil | `POST /api/login` e `/me` reais; JWT no Keychain/Keystore | contas `@empresa.com`, senha simulada |
 | Análise | `POST /arquivos/analise` (multipart, campo `arquivo`) contra **ClamAV** real, regras YARA próprias e **VirusTotal** pelo SHA-256 | regra fixa: **nome do arquivo com "eicar" = ameaça**; qualquer outro, "Nenhuma ameaça conhecida encontrada". Não lê o conteúdo |
-| SHA-256 | calculado no servidor | simulado <!-- conferir na integração --> |
+| SHA-256 | calculado no servidor | não há: a tela mostra "—" e o VirusTotal aparece como desligado no modo demonstração |
 | Histórico | `GET /arquivos/analises`, **filtrado no servidor** pelo dono do token (o app não manda id de usuário) | em memória, some ao sair ou recarregar |
 | RBAC | no servidor: o Colaborador recebe 403 nas rotas de operador | o app escolhe a pilha pelo perfil |
-| Limites | 20 análises por hora e 2 simultâneas por usuário (429), 250 MB no servidor (413), antivírus fora do ar (503) | não se aplicam |
+| Limites | 20 análises por hora e 2 simultâneas por usuário (429), 250 MB no servidor (413), antivírus fora do ar (503) | simula só o limite de 20 por hora |
 
 O modo demo existe para a apresentação não depender da rede. O resultado dele é uma demonstração da tela, não uma análise.
 
@@ -137,7 +135,7 @@ npx eas-cli build --platform android --profile preview
 
 | Comando | O que faz |
 |---|---|
-| `npm test` | Jest (jest-expo + Testing Library) <!-- números: coordenador preenche --> |
+| `npm test` | Jest (jest-expo + Testing Library) — 307 testes em 28 suítes |
 | `npm run typecheck` | `tsc --noEmit` com TypeScript estrito |
 | `npm run export:web` | `expo export --platform web` (gera `dist/`) |
 | `npx expo-doctor` | confere dependências e configuração do SDK |
@@ -161,7 +159,7 @@ Baluarte-Mobile/
     __tests__/             lib/, routes/, components/, screens/
 ```
 
-Telas: `Login`, `Notice` (aviso de monitoramento), `Home`, `NewCampaign`, `CampaignDetails`, `Assets`, `AssetDetails` e, na pilha do Colaborador, `AnalyzeFile` (Analisar anexo) e `Analyses` (Histórico). <!-- conferir na integração: nomes das telas e do arquivo de rotas do Colaborador -->
+Telas: `Login`, `Notice` (aviso de monitoramento), `Home`, `NewCampaign`, `CampaignDetails`, `Assets`, `AssetDetails` e, na pilha do Colaborador, `AnalyzeFile` (Analisar anexo) e `Analyses` (Histórico). Rotas do Colaborador em `src/routes/collaborator.routes.tsx`.
 
 Componentes: `Screen`, `Header`, `BackButton`, `BaluarteMark`, `BastionRings`, `Wordmark`, `Button`, `ButtonIcon`, `SquareButton`, `FormField`, `TextField`, `PasswordField`, `SmallInput`, `TextArea`, `ErrorBanner`, `TemplateSelect`, `TemplateCard`, `GroupSelect`, `GroupPickerModal`, `StatusPill`, `StageBadge`, `Tag`, `CampaignListItem`, `RecipientListItem`, `ListHeader`, `ListDivider`, `KpiRow`, `CampaignBanner`, `Avatar`, `InfoNote`, `BulletList`, `SectionCard`, `ProgressBar`, `Toast`, `ToastOffset`, `ConfirmDialog`.
 

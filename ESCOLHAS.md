@@ -1,5 +1,7 @@
 # Escolhas de código — app Baluarte
 
+> **Registro histórico da entrega anterior.** Números de testes, telas e a regra do Colaborador mudaram na AT2-N2; o estado atual está no README.
+
 Roteiro para a apresentação: como as telas, os componentes e a estilização foram organizados, e por quê.
 
 ## 1. Estrutura de pastas
