@@ -11,7 +11,16 @@
  */
 import { IS_API_MODE } from '../lib/config';
 import type { AuthResult } from '../lib/auth';
-import type { Asset, Campaign, MonitoringNotice, NewCampaignInput, User } from '../types';
+import type {
+  Asset,
+  Campaign,
+  FileAnalysis,
+  MonitoringNotice,
+  NewCampaignInput,
+  Page,
+  PickedFile,
+  User,
+} from '../types';
 
 export interface AuthRepository {
   /** Autentica e, no modo API, guarda o token de sessão. */
@@ -44,6 +53,21 @@ export interface NoticeRepository {
   acknowledge(version: string): Promise<void>;
 }
 
+/**
+ * Colaborador: analisar um anexo e consultar o próprio histórico. O servidor
+ * filtra o histórico pelo dono da sessão; o app não manda id de usuário.
+ */
+export interface CollaboratorRepository {
+  /**
+   * POST /arquivos/analise (multipart, campo `arquivo`). Devolve a análise com a
+   * `mensagem` do envelope. Erro sobe como `ApiError`/`NetworkError`; `signal`
+   * cancela o envio.
+   */
+  analyzeFile(file: PickedFile, options?: { signal?: AbortSignal }): Promise<FileAnalysis>;
+  /** GET /arquivos/analises?pagina=&tamanho= — página começa em 1. */
+  analyses(page?: number): Promise<Page<FileAnalysis>>;
+}
+
 /** Carregamento preguiçoso: o módulo da API (e `expo-secure-store`) só entra em modo API. */
 function pickAuth(): AuthRepository {
   if (IS_API_MODE) return require('../lib/api/apiRepository').apiAuthRepository;
@@ -65,7 +89,13 @@ function pickNotice(): NoticeRepository {
   return require('./mockRepository').mockNoticeRepository;
 }
 
+function pickCollaborator(): CollaboratorRepository {
+  if (IS_API_MODE) return require('../lib/api/collaboratorRepository').apiCollaboratorRepository;
+  return require('./mockCollaboratorRepository').mockCollaboratorRepository;
+}
+
 export const authRepository: AuthRepository = pickAuth();
 export const campaignRepository: CampaignRepository = pickCampaigns();
 export const assetRepository: AssetRepository = pickAssets();
 export const noticeRepository: NoticeRepository = pickNotice();
+export const collaboratorRepository: CollaboratorRepository = pickCollaborator();
