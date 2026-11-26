@@ -273,3 +273,8 @@ Os tipos batem com o contrato. Pontos que o mapper e as telas precisam respeitar
 7. **`analyses(page)`** não passa `tamanho`: vale o padrão do servidor (20). `Page.pageSize` vem de `resumo.tamanho`.
 8. **Login sem ciência**: `noticePending` só pode vir do `/me` (o `apiRepository` já chama `/me` depois do login). Se o `/me` falhar, a pendência fica desconhecida e quem decide é o 403.
 9. Para o vídeo: EICAR em zip gerado na hora dá ClamAV `AMEACA` com VirusTotal `DESCONHECIDO` (hash inédito). Para mostrar o VirusTotal `MALICIOSO`, o arquivo precisa ter hash conhecido (o `eicar.com` solto, ou o zip oficial do eicar.org).
+
+### Decisões da integração (26/11/2026)
+
+- O resultado mostra a situação e a contagem do VirusTotal, mas não o link do relatório (`segundaOpiniao.link`). O link é mapeado e fica para uma evolução.
+- Um 403 `CIENCIA_AVISO_PENDENTE` no meio do uso leva à tela do aviso e desmonta a pilha do Colaborador: o arquivo escolhido, o resultado e o histórico em memória são descartados. Depois da ciência, o Colaborador volta a "Analisar anexo" do zero. É o comportamento seguro.
