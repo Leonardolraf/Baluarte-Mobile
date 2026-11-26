@@ -126,7 +126,16 @@ function LiveCollaboratorProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       if (request !== historyRequestRef.current) return;
       const error = handleFailure(err);
-      setHistory(error ? { ...EMPTY_HISTORY, status: 'error', error } : EMPTY_HISTORY);
+      if (!error) {
+        setHistory(EMPTY_HISTORY);
+        return;
+      }
+      // Já havia lista (puxar para atualizar): ela fica, e o erro vai para o rodapé.
+      setHistory((h) =>
+        h.page > 0
+          ? { ...h, status: 'ready', loadingMore: false, error }
+          : { ...EMPTY_HISTORY, status: 'error', error },
+      );
     }
   }, [handleFailure]);
 

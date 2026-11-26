@@ -52,7 +52,11 @@ export function CampaignsProvider({ children, initialCampaigns }: CampaignsProvi
   // GET /campanhas é de operador: só carrega com sessão de Administrador ou Analista.
   const canLoad = user !== null && canAccessCampaigns(user.role);
   const shouldFetch = IS_API_MODE && !initialCampaigns;
-  const [loading, setLoading] = useState(shouldFetch && canLoad);
+  const [fetching, setFetching] = useState(false);
+  // Usuário cuja primeira carga já terminou (com sucesso ou erro). Até lá, quem pode
+  // carregar vê `loading`, nunca a lista vazia, nem no quadro antes do efeito.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const loading = fetching || (shouldFetch && canLoad && loadedFor !== user?.id);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -60,7 +64,8 @@ export function CampaignsProvider({ children, initialCampaigns }: CampaignsProvi
     // Sem ciência, as rotas de dados respondem 403: espera a tela do aviso.
     if (!shouldFetch || !canLoad || noticeRequired) return;
     let active = true;
-    setLoading(true);
+    const loadingFor = user.id;
+    setFetching(true);
     setError(null);
     campaignRepository
       .list()
@@ -77,7 +82,9 @@ export function CampaignsProvider({ children, initialCampaigns }: CampaignsProvi
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!active) return;
+        setFetching(false);
+        setLoadedFor(loadingFor);
       });
     return () => {
       active = false;

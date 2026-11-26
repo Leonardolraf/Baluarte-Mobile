@@ -76,6 +76,65 @@ describe('carga das campanhas pelo perfil (modo API)', () => {
     await waitFor(() => expect(mockCampaigns.list).toHaveBeenCalledTimes(1));
   });
 
+  it('Administrador nunca vê lista vazia sem loading antes da primeira carga', async () => {
+    mockAuth.signIn.mockResolvedValueOnce({ ok: true, user: ADMIN });
+    let resolveList!: (list: unknown[]) => void;
+    mockCampaigns.list.mockReturnValueOnce(new Promise((resolve) => (resolveList = resolve)));
+    let listDone = false;
+    const seen: { user: boolean; loading: boolean; listDone: boolean }[] = [];
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AuthProvider initialUser={null}>
+        <CampaignsProvider>{children}</CampaignsProvider>
+      </AuthProvider>
+    );
+    const { result } = await renderHook(
+      () => {
+        const value = { campaigns: useCampaigns(), auth: useAuth() };
+        seen.push({
+          user: value.auth.user !== null,
+          loading: value.campaigns.loading,
+          listDone,
+        });
+        return value;
+      },
+      { wrapper },
+    );
+
+    await act(async () => {
+      await result.current.auth.signIn(ADMIN.email, 'senha-forte');
+    });
+    expect(result.current.campaigns.loading).toBe(true);
+    await act(async () => {
+      listDone = true;
+      resolveList([]);
+    });
+    expect(result.current.campaigns.loading).toBe(false);
+
+    // Todo quadro com o Administrador logado e a lista ainda por vir mostra loading.
+    const waiting = seen.filter((frame) => frame.user && !frame.listDone);
+    expect(waiting.length).toBeGreaterThan(0);
+    expect(waiting.every((frame) => frame.loading)).toBe(true);
+  });
+
+  it('Administrador já logado na montagem nasce com loading', async () => {
+    mockCampaigns.list.mockReturnValueOnce(new Promise(() => undefined));
+    const first: boolean[] = [];
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AuthProvider initialUser={ADMIN}>
+        <CampaignsProvider>{children}</CampaignsProvider>
+      </AuthProvider>
+    );
+    await renderHook(
+      () => {
+        const value = useCampaigns();
+        first.push(value.loading);
+        return value;
+      },
+      { wrapper },
+    );
+    expect(first[0]).toBe(true);
+  });
+
   it('o Colaborador que entra depois também não chama', async () => {
     mockAuth.signIn.mockResolvedValueOnce({ ok: true, user: COLLABORATOR });
     const { result } = await setup(null);

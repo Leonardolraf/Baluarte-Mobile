@@ -85,6 +85,21 @@ const BY_CODE: Record<string, { message: string; retryable: boolean }> = {
   },
 };
 
+/** Códigos que o cliente HTTP inventa quando a resposta não traz o envelope da API. */
+const isServerCode = (code: string) => code !== CLIENT_ERROR.invalidResponse && code !== 'ERRO_DESCONHECIDO';
+
+/** Resposta de proxy (Tailscale Funnel, Nginx) sem o envelope: decide pelo status. */
+const BY_STATUS_WITHOUT_ENVELOPE: Record<number, { message: string; retryable: boolean }> = {
+  413: {
+    message: 'O arquivo passa do limite de tamanho aceito no caminho até o servidor.',
+    retryable: false,
+  },
+  429: {
+    message: 'Limite de pedidos atingido. Aguarde alguns minutos antes de tentar de novo.',
+    retryable: false,
+  },
+};
+
 /** 401 em qualquer rota com sessão: a sessão acabou (o context leva ao Login). */
 export function isSessionEnded(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
@@ -121,6 +136,11 @@ export function toCollaboratorError(error: unknown): CollaboratorError {
   if (error instanceof ApiError) {
     if (error.status === 401) {
       return { code: error.code, status: 401, message: SESSION_ENDED, retryable: false };
+    }
+    // Corpo sem envelope (HTML do proxy, corpo vazio): o código não é do servidor, vale o status.
+    if (!isServerCode(error.code)) {
+      const byStatus = BY_STATUS_WITHOUT_ENVELOPE[error.status];
+      if (byStatus) return { code: error.code, status: error.status, ...byStatus };
     }
     const known = BY_CODE[error.code];
     if (known) return { code: error.code, status: error.status, ...known };

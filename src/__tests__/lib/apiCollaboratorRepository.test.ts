@@ -200,6 +200,32 @@ describe('apiCollaboratorRepository.analyses', () => {
 });
 
 describe('toCollaboratorError', () => {
+  it.each([
+    [413, 'tamanho', false],
+    [429, 'Limite de pedidos', false],
+  ])('%i com HTML de proxy (sem envelope): mensagem pelo status, não "formato inesperado"', async (status, texto, retryable) => {
+    fetchMock.mockResolvedValueOnce({
+      ok: false,
+      status,
+      text: async () => '<html><body>Request Entity Too Large</body></html>',
+    } as unknown as Response);
+    const error = await apiCollaboratorRepository.analyzeFile(NATIVE_FILE).catch((e: unknown) => e);
+    expect(error).toMatchObject({ status, code: 'RESPOSTA_INVALIDA' });
+    const translated = toCollaboratorError(error);
+    expect(translated).toMatchObject({ status, retryable });
+    expect(translated.message).toContain(texto);
+    expect(translated.message).not.toContain('formato inesperado');
+  });
+
+  it('413/429 com corpo vazio também decidem pelo status', () => {
+    expect(toCollaboratorError(new ApiError('x', 413, 'ERRO_DESCONHECIDO')).message).toContain('tamanho');
+    expect(toCollaboratorError(new ApiError('x', 429, 'ERRO_DESCONHECIDO'))).toMatchObject({ retryable: false });
+  });
+
+  it('com envelope, o código do servidor continua valendo (429 ANALISES_SIMULTANEAS repete)', () => {
+    expect(toCollaboratorError(new ApiError('x', 429, 'ANALISES_SIMULTANEAS'))).toMatchObject({ retryable: true });
+  });
+
   it('403 PERFIL_SEM_PERMISSAO (resposta real de /campanhas), sem repetir', () => {
     const { http, body } = real['campanhas-colab-403'];
     const error = new ApiError(body.mensagem, http, body.codigoErro);

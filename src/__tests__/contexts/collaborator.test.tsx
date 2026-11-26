@@ -320,6 +320,26 @@ describe('histórico', () => {
     expect(result.current.collab.history.items.map((item) => item.id)).toEqual(['nova', 'velha']);
   });
 
+  it('erro ao atualizar uma lista já carregada: lista e total ficam, erro no rodapé', async () => {
+    mockCollaborator.analyses
+      .mockResolvedValueOnce(page(['a', 'b'], 1, 2))
+      .mockRejectedValueOnce(new NetworkError());
+    const { result } = await setup();
+    await act(async () => {
+      await result.current.collab.loadHistory();
+    });
+    await act(async () => {
+      await result.current.collab.loadHistory();
+    });
+    expect(result.current.collab.history).toMatchObject({
+      status: 'ready',
+      total: 2,
+      page: 1,
+      error: { code: 'REDE', retryable: true },
+    });
+    expect(result.current.collab.history.items.map((item) => item.id)).toEqual(['a', 'b']);
+  });
+
   it('erro na primeira página: status error com CollaboratorError', async () => {
     mockCollaborator.analyses.mockRejectedValueOnce(new ApiError('x', 503, 'ANTIVIRUS_INDISPONIVEL'));
     const { result } = await setup();
