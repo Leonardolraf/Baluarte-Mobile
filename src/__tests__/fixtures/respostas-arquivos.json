@@ -1,0 +1,327 @@
+{
+  "_origem": "Respostas reais do backend local (d99efab), copiadas de _teste-local/respostas/ em 26/11/2026. Sem token nem senha.",
+  "analise-inofensivo": {
+    "http": 201,
+    "body": {
+      "status": "sucesso",
+      "mensagem": "Nenhuma ameaça conhecida encontrada",
+      "dados": {
+        "id": "cmwwxywvf000jy7mg9qq5a55n",
+        "nome": "inofensivo.txt",
+        "tamanho": 83,
+        "sha256": "1225b3c164ca38cef4e582e89e66dd1c054158a7d7617f718e16b882244d7b49",
+        "resultado": "LIMPO",
+        "ameaca": null,
+        "analisadoEm": "2026-11-26T02:36:58.731Z",
+        "segundaOpiniao": {
+          "fonte": "VirusTotal",
+          "situacao": "DESCONHECIDO",
+          "motivo": null,
+          "deteccoes": null,
+          "total": null,
+          "consultadoEm": "2026-11-26T02:36:58.729Z",
+          "link": "https://www.virustotal.com/gui/file/1225b3c164ca38cef4e582e89e66dd1c054158a7d7617f718e16b882244d7b49",
+          "mensagem": "O VirusTotal não tem relatório deste arquivo (consultado só pelo SHA-256; o arquivo não foi enviado)"
+        },
+        "regraPropria": false,
+        "campanha": null
+      }
+    }
+  },
+  "analise-eicar-zip": {
+    "http": 201,
+    "body": {
+      "status": "sucesso",
+      "mensagem": "Ameaça encontrada: Eicar-Test-Signature",
+      "dados": {
+        "id": "cmwwxyxac000ny7mgdbcwgdkl",
+        "nome": "eicar.zip",
+        "tamanho": 184,
+        "sha256": "c91a0fb3095bc107bf2140f158c73e2286562f137e52d9fd4736b97522f3f0c4",
+        "resultado": "AMEACA",
+        "ameaca": "Eicar-Test-Signature",
+        "analisadoEm": "2026-11-26T02:36:59.268Z",
+        "segundaOpiniao": {
+          "fonte": "VirusTotal",
+          "situacao": "DESCONHECIDO",
+          "motivo": null,
+          "deteccoes": null,
+          "total": null,
+          "consultadoEm": "2026-11-26T02:36:59.267Z",
+          "link": "https://www.virustotal.com/gui/file/c91a0fb3095bc107bf2140f158c73e2286562f137e52d9fd4736b97522f3f0c4",
+          "mensagem": "O VirusTotal não tem relatório deste arquivo (consultado só pelo SHA-256; o arquivo não foi enviado)"
+        },
+        "regraPropria": false,
+        "campanha": null
+      }
+    }
+  },
+  "analise-eicar-com": {
+    "http": 201,
+    "body": {
+      "status": "sucesso",
+      "mensagem": "Ameaça encontrada: Eicar-Test-Signature",
+      "dados": {
+        "id": "cmwwxzj6t000sy7mgc2rqnb7v",
+        "nome": "eicar.com",
+        "tamanho": 68,
+        "sha256": "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+        "resultado": "AMEACA",
+        "ameaca": "Eicar-Test-Signature",
+        "analisadoEm": "2026-11-26T02:37:27.653Z",
+        "segundaOpiniao": {
+          "fonte": "VirusTotal",
+          "situacao": "MALICIOSO",
+          "motivo": null,
+          "deteccoes": 65,
+          "total": 67,
+          "consultadoEm": "2026-11-26T02:37:27.651Z",
+          "link": "https://www.virustotal.com/gui/file/275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f",
+          "mensagem": "65 de 67 mecanismos do VirusTotal detectaram este arquivo como malicioso ou suspeito"
+        },
+        "regraPropria": false,
+        "campanha": null
+      }
+    }
+  },
+  "analise-com-campanha": {
+    "http": 201,
+    "body": {
+      "status": "sucesso",
+      "mensagem": "Nenhuma ameaça conhecida encontrada",
+      "dados": {
+        "id": "cmwwy3pvl003gy7mg6p2zoyjg",
+        "nome": "inofensivo.txt",
+        "tamanho": 83,
+        "sha256": "1225b3c164ca38cef4e582e89e66dd1c054158a7d7617f718e16b882244d7b49",
+        "resultado": "LIMPO",
+        "ameaca": null,
+        "analisadoEm": "2026-11-26T02:40:42.946Z",
+        "segundaOpiniao": {
+          "fonte": "VirusTotal",
+          "situacao": "DESCONHECIDO",
+          "motivo": null,
+          "deteccoes": null,
+          "total": null,
+          "consultadoEm": "2026-11-26T02:36:58.729Z",
+          "link": "https://www.virustotal.com/gui/file/1225b3c164ca38cef4e582e89e66dd1c054158a7d7617f718e16b882244d7b49",
+          "mensagem": "O VirusTotal não tem relatório deste arquivo (consultado só pelo SHA-256; o arquivo não foi enviado)"
+        },
+        "regraPropria": false,
+        "campanha": {
+          "id": "cmwwy3o2b003ay7mgxrhz0w2t",
+          "nome": "Simulacao local AT2"
+        }
+      }
+    }
+  },
+  "historico-colab": {
+    "http": 200,
+    "body": {
+      "status": "sucesso",
+      "dados": [
+        {
+          "id": "cmwwxyxac000ny7mgdbcwgdkl",
+          "nome": "eicar.zip",
+          "tamanho": 184,
+          "sha256": "c91a0fb3095bc107bf2140f158c73e2286562f137e52d9fd4736b97522f3f0c4",
+          "resultado": "AMEACA",
+          "ameaca": "Eicar-Test-Signature",
+          "analisadoEm": "2026-11-26T02:36:59.268Z",
+          "segundaOpiniao": {
+            "fonte": "VirusTotal",
+            "situacao": "DESCONHECIDO",
+            "motivo": null,
+            "deteccoes": null,
+            "total": null,
+            "consultadoEm": "2026-11-26T02:36:59.267Z",
+            "link": "https://www.virustotal.com/gui/file/c91a0fb3095bc107bf2140f158c73e2286562f137e52d9fd4736b97522f3f0c4",
+            "mensagem": "O VirusTotal não tem relatório deste arquivo (consultado só pelo SHA-256; o arquivo não foi enviado)"
+          },
+          "regraPropria": false,
+          "campanha": null
+        },
+        {
+          "id": "cmwwxywvf000jy7mg9qq5a55n",
+          "nome": "inofensivo.txt",
+          "tamanho": 83,
+          "sha256": "1225b3c164ca38cef4e582e89e66dd1c054158a7d7617f718e16b882244d7b49",
+          "resultado": "LIMPO",
+          "ameaca": null,
+          "analisadoEm": "2026-11-26T02:36:58.731Z",
+          "segundaOpiniao": {
+            "fonte": "VirusTotal",
+            "situacao": "DESCONHECIDO",
+            "motivo": null,
+            "deteccoes": null,
+            "total": null,
+            "consultadoEm": "2026-11-26T02:36:58.729Z",
+            "link": "https://www.virustotal.com/gui/file/1225b3c164ca38cef4e582e89e66dd1c054158a7d7617f718e16b882244d7b49",
+            "mensagem": "O VirusTotal não tem relatório deste arquivo (consultado só pelo SHA-256; o arquivo não foi enviado)"
+          },
+          "regraPropria": false,
+          "campanha": null
+        }
+      ],
+      "resumo": {
+        "total": 2,
+        "pagina": 1,
+        "tamanho": 20
+      }
+    }
+  },
+  "historico-colab-p1t1": {
+    "http": 200,
+    "body": {
+      "status": "sucesso",
+      "dados": [
+        {
+          "id": "cmwwxyxac000ny7mgdbcwgdkl",
+          "nome": "eicar.zip",
+          "tamanho": 184,
+          "sha256": "c91a0fb3095bc107bf2140f158c73e2286562f137e52d9fd4736b97522f3f0c4",
+          "resultado": "AMEACA",
+          "ameaca": "Eicar-Test-Signature",
+          "analisadoEm": "2026-11-26T02:36:59.268Z",
+          "segundaOpiniao": {
+            "fonte": "VirusTotal",
+            "situacao": "DESCONHECIDO",
+            "motivo": null,
+            "deteccoes": null,
+            "total": null,
+            "consultadoEm": "2026-11-26T02:36:59.267Z",
+            "link": "https://www.virustotal.com/gui/file/c91a0fb3095bc107bf2140f158c73e2286562f137e52d9fd4736b97522f3f0c4",
+            "mensagem": "O VirusTotal não tem relatório deste arquivo (consultado só pelo SHA-256; o arquivo não foi enviado)"
+          },
+          "regraPropria": false,
+          "campanha": null
+        }
+      ],
+      "resumo": {
+        "total": 2,
+        "pagina": 1,
+        "tamanho": 1
+      }
+    }
+  },
+  "historico-colab-p9": {
+    "http": 200,
+    "body": {
+      "status": "sucesso",
+      "dados": [],
+      "resumo": {
+        "total": 2,
+        "pagina": 9,
+        "tamanho": 20
+      }
+    }
+  },
+  "analise-muitas-429": {
+    "http": 429,
+    "body": {
+      "status": "erro",
+      "mensagem": "Limite de análises por hora atingido. Tente novamente mais tarde.",
+      "codigoErro": "MUITAS_ANALISES",
+      "timestamp": "2026-11-26T02:39:27Z"
+    }
+  },
+  "analise-simultaneas-429": {
+    "http": 429,
+    "body": {
+      "status": "erro",
+      "mensagem": "Já há 2 análises suas em andamento. Aguarde uma terminar.",
+      "codigoErro": "ANALISES_SIMULTANEAS",
+      "timestamp": "2026-11-26T02:38:02Z"
+    }
+  },
+  "analise-anexos-campanha-429": {
+    "http": 429,
+    "body": {
+      "status": "erro",
+      "mensagem": "Limite de 5 anexos por campanha atingido",
+      "codigoErro": "LIMITE_ANEXOS_CAMPANHA",
+      "timestamp": "2026-11-26T02:40:43Z"
+    }
+  },
+  "analise-413": {
+    "http": 413,
+    "body": {
+      "status": "erro",
+      "mensagem": "Arquivo maior que o limite de 250 MB",
+      "codigoErro": "ARQUIVO_MUITO_GRANDE",
+      "timestamp": "2026-11-26T02:39:07Z"
+    }
+  },
+  "analise-503": {
+    "http": 503,
+    "body": {
+      "status": "erro",
+      "mensagem": "A análise de arquivos não está disponível neste ambiente",
+      "codigoErro": "ANTIVIRUS_INDISPONIVEL",
+      "timestamp": "2026-11-26T02:39:13Z"
+    }
+  },
+  "analise-sem-arquivo": {
+    "http": 400,
+    "body": {
+      "status": "erro",
+      "mensagem": "Nenhum arquivo enviado (campo \"arquivo\")",
+      "codigoErro": "ARQUIVO_OBRIGATORIO",
+      "timestamp": "2026-11-26T02:37:00Z"
+    }
+  },
+  "sem-token-analise": {
+    "http": 401,
+    "body": {
+      "status": "erro",
+      "mensagem": "Token não fornecido",
+      "codigoErro": "TOKEN_AUSENTE",
+      "timestamp": "2026-11-26T02:37:00Z"
+    }
+  },
+  "sem-token-historico": {
+    "http": 401,
+    "body": {
+      "status": "erro",
+      "mensagem": "Token não fornecido",
+      "codigoErro": "TOKEN_AUSENTE",
+      "timestamp": "2026-11-26T02:37:00Z"
+    }
+  },
+  "token-invalido": {
+    "http": 401,
+    "body": {
+      "status": "erro",
+      "mensagem": "Token inválido",
+      "codigoErro": "TOKEN_INVALIDO",
+      "timestamp": "2026-11-26T02:37:00Z"
+    }
+  },
+  "analise-antes-ciencia": {
+    "http": 403,
+    "body": {
+      "status": "erro",
+      "mensagem": "Confirme que leu o aviso de monitoramento para usar o Baluarte",
+      "codigoErro": "CIENCIA_AVISO_PENDENTE",
+      "timestamp": "2026-11-26T02:36:57Z"
+    }
+  },
+  "historico-antes-ciencia": {
+    "http": 403,
+    "body": {
+      "status": "erro",
+      "mensagem": "Confirme que leu o aviso de monitoramento para usar o Baluarte",
+      "codigoErro": "CIENCIA_AVISO_PENDENTE",
+      "timestamp": "2026-11-26T02:36:57Z"
+    }
+  },
+  "campanhas-colab-403": {
+    "http": 403,
+    "body": {
+      "status": "erro",
+      "mensagem": "Acesso negado para o seu perfil",
+      "codigoErro": "PERFIL_SEM_PERMISSAO",
+      "timestamp": "2026-11-26T02:36:59Z"
+    }
+  }
+}

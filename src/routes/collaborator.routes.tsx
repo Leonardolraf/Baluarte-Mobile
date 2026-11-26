@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { CollaboratorProvider } from '../contexts';
 import { AnalysesScreen } from '../screens/Analyses';
 import { AnalyzeFileScreen } from '../screens/AnalyzeFile';
 import type { CollaboratorStackParamList } from '../types/navigation';
@@ -12,9 +13,11 @@ const Stack = createNativeStackNavigator<CollaboratorStackParamList>();
  */
 export function CollaboratorRoutes() {
   return (
-    <Stack.Navigator initialRouteName="AnalyzeFile" screenOptions={stackScreenOptions}>
-      <Stack.Screen name="AnalyzeFile" component={AnalyzeFileScreen} options={{ title: 'Analisar anexo' }} />
-      <Stack.Screen name="Analyses" component={AnalysesScreen} options={{ title: 'Histórico' }} />
-    </Stack.Navigator>
+    <CollaboratorProvider>
+      <Stack.Navigator initialRouteName="AnalyzeFile" screenOptions={stackScreenOptions}>
+        <Stack.Screen name="AnalyzeFile" component={AnalyzeFileScreen} options={{ title: 'Analisar anexo' }} />
+        <Stack.Screen name="Analyses" component={AnalysesScreen} options={{ title: 'Histórico' }} />
+      </Stack.Navigator>
+    </CollaboratorProvider>
   );
 }
