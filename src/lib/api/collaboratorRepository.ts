@@ -22,10 +22,15 @@ export function buildAnalysisForm(file: PickedFile): FormData {
   if (file.file) {
     form.append(UPLOAD_FIELD, file.file, file.name);
   } else {
-    const part = { uri: file.uri, name: file.name, type: file.mimeType ?? 'application/octet-stream' };
+    const part = { uri: file.uri, name: file.name, type: file.mimeType || mimeTypeFromName(file.name) };
     form.append(UPLOAD_FIELD, part as unknown as Blob);
   }
   return form;
+}
+
+/** O Android falha calado com parte sem `type`; o seletor nem sempre informa. */
+export function mimeTypeFromName(name: string): string {
+  return /\.zip$/i.test(name) ? 'application/zip' : 'application/octet-stream';
 }
 
 export const apiCollaboratorRepository: CollaboratorRepository = {

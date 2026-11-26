@@ -10,6 +10,7 @@ import Calendar from 'lucide-react-native/icons/calendar';
 import Check from 'lucide-react-native/icons/check';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
+import Clock from 'lucide-react-native/icons/clock';
 import Eye from 'lucide-react-native/icons/eye';
 import EyeOff from 'lucide-react-native/icons/eye-off';
 import Gift from 'lucide-react-native/icons/gift';
@@ -33,6 +34,7 @@ export const icons = {
   Check,
   ChevronRight,
   CircleCheck,
+  Clock,
   Eye,
   EyeOff,
   Gift,

@@ -25,6 +25,13 @@ import {
 import { isNoticePending } from '../../lib/notice';
 import type { PickedFile } from '../../types';
 import real from '../fixtures/respostas-arquivos.json';
+import { Platform } from 'react-native';
+
+// Estes casos cobrem o envio pelo `fetch`, que é o caminho da web. O do celular
+// (XMLHttpRequest, porque o `expo/fetch` não aceita `{ uri }`) está em uploadNative.test.ts.
+beforeAll(() => {
+  jest.replaceProperty(Platform, 'OS', 'web');
+});
 
 type Real = keyof typeof real;
 

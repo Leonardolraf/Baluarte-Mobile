@@ -135,7 +135,7 @@ npx eas-cli build --platform android --profile preview
 
 | Comando | O que faz |
 |---|---|
-| `npm test` | Jest (jest-expo + Testing Library) — 320 testes em 28 suítes |
+| `npm test` | Jest (jest-expo + Testing Library) — 334 testes em 30 suítes |
 | `npm run typecheck` | `tsc --noEmit` com TypeScript estrito |
 | `npm run export:web` | `expo export --platform web` (gera `dist/`) |
 | `npx expo-doctor` | confere dependências e configuração do SDK |

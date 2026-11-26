@@ -24,6 +24,13 @@ import {
   upload,
 } from '../../lib/api/client';
 import { UPLOAD_FIELD, UPLOAD_TIMEOUT_MS } from '../../lib/upload';
+import { Platform } from 'react-native';
+
+// Estes casos cobrem o envio pelo `fetch`, que é o caminho da web. O do celular
+// (XMLHttpRequest, porque o `expo/fetch` não aceita `{ uri }`) está em uploadNative.test.ts.
+beforeAll(() => {
+  jest.replaceProperty(Platform, 'OS', 'web');
+});
 
 function reply(status: number, body: Record<string, unknown>): Response {
   return {

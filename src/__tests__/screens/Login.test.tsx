@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, within } from '@testing-library/react-native';
 import { renderApp } from '../../test-utils';
 
 async function fillAndSubmit(email: string, password: string) {
@@ -8,6 +8,13 @@ async function fillAndSubmit(email: string, password: string) {
 }
 
 describe('Login', () => {
+  it('os campos ficam dentro do contêiner que evita o teclado', async () => {
+    await renderApp();
+    const container = screen.getByTestId('login-keyboard');
+    expect(within(container).getByLabelText('E-mail')).toBeOnTheScreen();
+    expect(within(container).getByRole('button', { name: 'Entrar' })).toBeOnTheScreen();
+  });
+
   it('mostra a tela com o e-mail do administrador já preenchido', async () => {
     await renderApp();
 

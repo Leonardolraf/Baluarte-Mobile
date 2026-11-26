@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import {
   Button,
   ErrorBanner,
@@ -7,6 +7,7 @@ import {
   GroupPickerModal,
   GroupSelect,
   Header,
+  KeyboardAwareScroll,
   Screen,
   SmallInput,
   TemplateSelect,
@@ -127,15 +128,7 @@ export function NewCampaignScreen({ navigation }: AppScreenProps<'NewCampaign'>)
     <Screen edges={['bottom']}>
       <Header title="Nova campanha" onBack={() => navigation.goBack()} />
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+      <KeyboardAwareScroll contentContainerStyle={styles.content} testID="new-campaign-keyboard">
           <FormField label="Nome da campanha" required error={errors.name}>
             <TextField
               value={name}
@@ -262,8 +255,7 @@ export function NewCampaignScreen({ navigation }: AppScreenProps<'NewCampaign'>)
             onPress={handleSubmit}
             disabled={submitting}
           />
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScroll>
 
       <GroupPickerModal
         visible={pickerVisible}

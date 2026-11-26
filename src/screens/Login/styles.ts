@@ -2,9 +2,6 @@ import { StyleSheet } from 'react-native';
 import { colors, layout, spacing, typography } from '../../theme';
 
 export const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
   content: {
     flexGrow: 1,
     // Versão enxuta: o formulário fica no centro da tela (no tablet sobra muita altura).

@@ -9,6 +9,7 @@ import {
   InfoNote,
   Screen,
   SectionCard,
+  SquareButton,
   Tag,
 } from '../../components';
 import { useAuth, useCollaborator } from '../../contexts';
@@ -255,7 +256,11 @@ export function AnalyzeFileScreen({ navigation }: CollaboratorScreenProps<'Analy
               Olá, {firstName(user.name)}
             </Text>
           </View>
-          <Button title="Histórico" variant="outline" onPress={() => navigation.navigate('Analyses')} />
+          <SquareButton
+            icon={icons.Clock}
+            accessibilityLabel="Histórico"
+            onPress={() => navigation.navigate('Analyses')}
+          />
         </View>
 
         <InfoNote style={styles.note}>
