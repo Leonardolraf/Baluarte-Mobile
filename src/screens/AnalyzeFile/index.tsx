@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -46,8 +46,8 @@ function Field({ label, value }: { label: string; value: string }) {
 
 function ResultCard({ result }: { result: FileAnalysis }) {
   const kind = resultKind(result);
-  // Antivírus sem detecção, mas o VirusTotal apontou: nunca o verde.
-  const flagged = kind === 'noThreat' && secondOpinionFlags(result.secondOpinion);
+  // Antivírus sem detecção (ou sem veredito), mas o VirusTotal apontou: nunca o verde.
+  const flagged = (kind === 'noThreat' || kind === 'unknown') && secondOpinionFlags(result.secondOpinion);
   const tone = flagged ? RESULT_TONE.incomplete : RESULT_TONE[kind];
   const Icon = kind === 'threat' || kind === 'incomplete' || flagged ? icons.TriangleAlert : icons.Info;
   const showThreat = (kind === 'threat' || kind === 'incomplete') && Boolean(result.threat);
@@ -136,6 +136,8 @@ export function AnalyzeFileScreen({ navigation }: CollaboratorScreenProps<'Analy
   const insets = useSafeAreaInsets();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const [picking, setPicking] = useState(false);
+  // O estado só muda no próximo render: dois toques rápidos passariam pela guarda.
+  const pickingRef = useRef(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   if (!user) return null;
@@ -143,7 +145,8 @@ export function AnalyzeFileScreen({ navigation }: CollaboratorScreenProps<'Analy
   const sending = analysis.status === 'sending';
 
   const choose = async () => {
-    if (sending || picking) return;
+    if (sending || pickingRef.current) return;
+    pickingRef.current = true;
     setPicking(true);
     let file;
     try {
@@ -152,9 +155,13 @@ export function AnalyzeFileScreen({ navigation }: CollaboratorScreenProps<'Analy
       setLocalError(PICKER_ERROR);
       return;
     } finally {
+      pickingRef.current = false;
       setPicking(false);
     }
-    if (!file) return;
+    if (!file) {
+      setLocalError(null);
+      return;
+    }
 
     const tooLarge = tooLargeMessage(file);
     if (tooLarge) {
@@ -215,7 +222,6 @@ export function AnalyzeFileScreen({ navigation }: CollaboratorScreenProps<'Analy
   } else {
     body = (
       <View style={styles.block}>
-        {localError ? <ErrorBanner message={localError} /> : null}
         <Button
           title={localError ? 'Escolher outro arquivo' : 'Escolher arquivo'}
           onPress={choose}
@@ -256,6 +262,8 @@ export function AnalyzeFileScreen({ navigation }: CollaboratorScreenProps<'Analy
           Recebeu um anexo estranho? Salve o arquivo no aparelho sem abrir e escolha aqui. O Baluarte confere
           antes de você abrir.
         </InfoNote>
+
+        {localError && !sending ? <ErrorBanner message={localError} /> : null}
 
         {body}
       </ScrollView>

@@ -123,4 +123,31 @@ describe('Histórico', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(value.loadMoreHistory).toHaveBeenCalled();
   });
+
+  it('rolar até o fim pede a próxima página', async () => {
+    const value = fakeCollaborator({ history: history({ items: ITEMS, total: 30, hasMore: true }) });
+    await renderCollaborator(value, 'Analyses');
+
+    await fireEvent(screen.getByTestId('analyses-list'), 'endReached');
+    expect(value.loadMoreHistory).toHaveBeenCalledTimes(1);
+  });
+
+  it('depois de falhar ao carregar mais, chegar ao fim não pede de novo sozinho', async () => {
+    const value = fakeCollaborator({
+      history: history({
+        items: ITEMS,
+        total: 30,
+        hasMore: true,
+        error: { code: 'MUITAS_ANALISES', status: 429, message: 'Aguarde.', retryable: false },
+      }),
+    });
+    await renderCollaborator(value, 'Analyses');
+
+    await fireEvent(screen.getByTestId('analyses-list'), 'endReached');
+    await fireEvent(screen.getByTestId('analyses-list'), 'endReached');
+    expect(value.loadMoreHistory).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(value.loadMoreHistory).toHaveBeenCalledTimes(1);
+  });
 });

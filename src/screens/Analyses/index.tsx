@@ -64,7 +64,8 @@ export function AnalysesScreen({ navigation }: CollaboratorScreenProps<'Analyses
   }, [loadHistory]);
 
   const ready = history.status === 'ready';
-  const canLoadMore = ready && history.hasMore && !history.loadingMore;
+  // Depois de uma falha, só o "Tentar de novo" pede de novo (sem laço do onEndReached offline ou no 429).
+  const canLoadMore = ready && history.hasMore && !history.loadingMore && !history.error;
   const loadMore = () => {
     if (canLoadMore) void loadMoreHistory();
   };
@@ -120,6 +121,7 @@ export function AnalysesScreen({ navigation }: CollaboratorScreenProps<'Analyses
     <Screen edges={['bottom']}>
       <Header title="Histórico" onBack={() => navigation.goBack()} />
       <FlatList
+        testID="analyses-list"
         data={showList ? history.items : []}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <AnalysisRow analysis={item} />}
