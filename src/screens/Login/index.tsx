@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import {
   BaluarteMark,
   Button,
   ErrorBanner,
   FormField,
   PasswordField,
+  KeyboardAwareScroll,
   Screen,
   TextField,
   Wordmark,
@@ -56,15 +57,7 @@ export function LoginScreen(_props: AuthScreenProps<'Login'>) {
 
   return (
     <Screen>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+      <KeyboardAwareScroll contentContainerStyle={styles.content} testID="login-keyboard">
           <View style={styles.brand}>
             <BaluarteMark size={64} />
             <View style={styles.wordmark}>
@@ -126,9 +119,7 @@ export function LoginScreen(_props: AuthScreenProps<'Login'>) {
           ) : null}
 
           <Button title="Entrar" onPress={handleSubmit} disabled={submitting} style={styles.submit} />
-
-        </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAwareScroll>
     </Screen>
   );
 }

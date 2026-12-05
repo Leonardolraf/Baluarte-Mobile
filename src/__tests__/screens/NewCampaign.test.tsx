@@ -10,6 +10,12 @@ async function openNewCampaign() {
 describe('Nova campanha', () => {
   beforeEach(() => freezeDate());
 
+  it('o formulário fica dentro do contêiner que evita o teclado', async () => {
+    await openNewCampaign();
+    const container = screen.getByTestId('new-campaign-keyboard');
+    expect(within(container).getByLabelText('Nome da campanha')).toBeOnTheScreen();
+  });
+
   it('abre com data/hora = hoje + 7 às 09:00, Financeiro e os 3 destinatários de exemplo', async () => {
     await openNewCampaign();
 

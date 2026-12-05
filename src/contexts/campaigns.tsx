@@ -11,6 +11,7 @@ import { buildInitialCampaigns } from '../data/campaigns';
 import { campaignRepository } from '../data/repository';
 import { isNoticePending } from '../lib/notice';
 import { useAuth } from './auth';
+import { canAccessCampaigns } from '../lib/auth';
 import { IS_API_MODE } from '../lib/config';
 import { sortByScheduleDesc } from '../lib/campaigns';
 import type { Campaign, NewCampaignInput } from '../types';
@@ -47,17 +48,24 @@ export function CampaignsProvider({ children, initialCampaigns }: CampaignsProvi
     if (initialCampaigns) return sortByScheduleDesc(initialCampaigns);
     return IS_API_MODE ? [] : sortByScheduleDesc(buildInitialCampaigns(new Date()));
   });
+  const { user, noticeRequired, requireNotice, dataEpoch } = useAuth();
+  // GET /campanhas é de operador: só carrega com sessão de Administrador ou Analista.
+  const canLoad = user !== null && canAccessCampaigns(user.role);
   const shouldFetch = IS_API_MODE && !initialCampaigns;
-  const [loading, setLoading] = useState(shouldFetch);
+  const [fetching, setFetching] = useState(false);
+  // Usuário cuja primeira carga já terminou (com sucesso ou erro). Até lá, quem pode
+  // carregar vê `loading`, nunca a lista vazia, nem no quadro antes do efeito.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const loading = fetching || (shouldFetch && canLoad && loadedFor !== user?.id);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const { noticeRequired, requireNotice, dataEpoch } = useAuth();
 
   useEffect(() => {
     // Sem ciência, as rotas de dados respondem 403: espera a tela do aviso.
-    if (!shouldFetch || noticeRequired) return;
+    if (!shouldFetch || !canLoad || noticeRequired) return;
     let active = true;
-    setLoading(true);
+    const loadingFor = user.id;
+    setFetching(true);
     setError(null);
     campaignRepository
       .list()
@@ -74,13 +82,15 @@ export function CampaignsProvider({ children, initialCampaigns }: CampaignsProvi
         }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!active) return;
+        setFetching(false);
+        setLoadedFor(loadingFor);
       });
     return () => {
       active = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shouldFetch, reloadKey, dataEpoch, noticeRequired]);
+  }, [shouldFetch, canLoad, user?.id, reloadKey, dataEpoch, noticeRequired]);
 
   const getCampaign = useCallback(
     (id: string) => campaigns.find((campaign) => campaign.id === id),

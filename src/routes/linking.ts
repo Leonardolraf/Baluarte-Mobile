@@ -14,6 +14,8 @@ const BASE_SCREEN: Record<RootScreen, RootScreen | null> = {
   CampaignDetails: 'Home',
   Assets: 'Home',
   AssetDetails: 'Home',
+  AnalyzeFile: null,
+  Analyses: 'AnalyzeFile',
 };
 
 function isRootScreen(name: string): name is RootScreen {
@@ -38,6 +40,9 @@ export const webLinking: LinkingOptions<RootStackParamList> = {
       CampaignDetails: 'campanhas/:campaignId',
       Assets: 'ativos',
       AssetDetails: 'ativos/:assetId',
+      // Colaborador: só existem quando a pilha dele está montada.
+      AnalyzeFile: 'analisar',
+      Analyses: 'historico',
     },
   },
   getStateFromPath: (path, options) => {

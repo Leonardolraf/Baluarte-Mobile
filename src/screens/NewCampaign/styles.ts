@@ -5,9 +5,6 @@ import { colors, layout, spacing, typography } from '../../theme';
 const DATE_SEPARATOR_WIDTH = 13;
 
 export const styles = StyleSheet.create({
-  flex: {
-    flex: 1,
-  },
   content: {
     paddingTop: spacing.lg,
     paddingHorizontal: layout.screenPadding,

@@ -7,6 +7,8 @@ import { TrainingsProvider } from './trainings';
 
 export { useAuth } from './auth';
 export { useCampaigns } from './campaigns';
+export { CollaboratorProvider, useCollaborator } from './collaborator';
+export type { AnalysisState, CollaboratorContextValue, HistoryState } from './collaborator';
 export { TOAST_DURATION_MS, useToast, useToastOffset } from './toast';
 export { useTrainings } from './trainings';
 

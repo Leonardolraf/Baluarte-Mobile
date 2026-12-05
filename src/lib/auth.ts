@@ -10,10 +10,12 @@ import { PASSWORD_MIN_LENGTH } from './validation';
 
 export const AUTH_MESSAGES = {
   invalidCredentials: 'E-mail ou senha inválidos.',
-  collaboratorDenied: 'O perfil Colaborador não tem acesso às campanhas neste app.',
 } as const;
 
-/** RBAC: como no produto, campanhas são de Administrador e Analista. */
+/**
+ * RBAC: como no produto, campanhas são de Administrador e Analista. Os três perfis
+ * entram no app; o perfil só escolhe a pilha de telas (ver `routes/index.tsx`).
+ */
 export const CAMPAIGN_ROLES: readonly Role[] = ['admin', 'analyst'];
 
 export function canAccessCampaigns(role: Role): boolean {
@@ -33,9 +35,6 @@ export function authenticate(
   // Mesma mensagem para e-mail desconhecido e senha curta: não revela quais contas existem.
   if (!user || password.length < PASSWORD_MIN_LENGTH) {
     return { ok: false, error: AUTH_MESSAGES.invalidCredentials };
-  }
-  if (!canAccessCampaigns(user.role)) {
-    return { ok: false, error: AUTH_MESSAGES.collaboratorDenied };
   }
   return { ok: true, user };
 }

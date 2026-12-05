@@ -13,8 +13,16 @@ export type AppStackParamList = {
   AssetDetails: { assetId: string };
 };
 
-/** As duas pilhas juntas (configuração das URLs na web). */
-export type RootStackParamList = AuthStackParamList & AppStackParamList;
+/** Rotas do Colaborador: analisar um anexo e o histórico das próprias análises. */
+export type CollaboratorStackParamList = {
+  AnalyzeFile: undefined;
+  Analyses: undefined;
+};
+
+/** Todas as pilhas juntas (configuração das URLs na web). */
+export type RootStackParamList = AuthStackParamList &
+  AppStackParamList &
+  CollaboratorStackParamList;
 
 export type AuthScreenProps<T extends keyof AuthStackParamList> = NativeStackScreenProps<
   AuthStackParamList,
@@ -25,3 +33,6 @@ export type AppScreenProps<T extends keyof AppStackParamList> = NativeStackScree
   AppStackParamList,
   T
 >;
+
+export type CollaboratorScreenProps<T extends keyof CollaboratorStackParamList> =
+  NativeStackScreenProps<CollaboratorStackParamList, T>;

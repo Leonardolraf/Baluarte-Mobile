@@ -24,6 +24,7 @@ export { RecipientListItem } from './RecipientListItem';
 export { Screen } from './Screen';
 export { SectionCard } from './SectionCard';
 export { SmallInput } from './SmallInput';
+export { KeyboardAwareScroll } from './KeyboardAwareScroll';
 export { SquareButton } from './SquareButton';
 export { StageBadge } from './StageBadge';
 export { StatusPill } from './StatusPill';

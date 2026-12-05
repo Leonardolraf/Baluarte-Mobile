@@ -24,11 +24,22 @@ describe('URLs na web (routes/linking.ts)', () => {
       name: 'AssetDetails',
       params: { assetId: 'asset-001' },
     });
+    expect(focusedRoute('/analisar')).toMatchObject({ name: 'AnalyzeFile' });
+    expect(focusedRoute('/historico')).toMatchObject({ name: 'Analyses' });
   });
 
   it('versão enxuta: redefinição de senha e treinamento não têm mais rota', () => {
     const names = Object.keys(webLinking.config?.screens ?? {});
-    expect(names).toEqual(['Login', 'Home', 'NewCampaign', 'CampaignDetails', 'Assets', 'AssetDetails']);
+    expect(names).toEqual([
+      'Login',
+      'Home',
+      'NewCampaign',
+      'CampaignDetails',
+      'Assets',
+      'AssetDetails',
+      'AnalyzeFile',
+      'Analyses',
+    ]);
   });
 
   it('tela aberta direto pela URL (ou página recarregada) ganha a tela de base embaixo', () => {
@@ -37,6 +48,16 @@ describe('URLs na web (routes/linking.ts)', () => {
     expect(stackFor('/campanhas/camp-001')).toEqual(['Home', 'CampaignDetails']);
     expect(stackFor('/campanhas/nova')).toEqual(['Home', 'NewCampaign']);
     expect(stackFor('/ativos')).toEqual(['Home', 'Assets']);
+    expect(stackFor('/analisar')).toEqual(['AnalyzeFile']);
+    expect(stackFor('/historico')).toEqual(['AnalyzeFile', 'Analyses']);
+  });
+
+  it('as telas do Colaborador têm caminho próprio, e o dele não vira URL de campanha', () => {
+    const path = webLinking.getPathFromState?.(
+      { index: 1, routes: [{ name: 'AnalyzeFile' }, { name: 'Analyses' }] },
+      webLinking.config,
+    );
+    expect(path).toBe('/historico');
   });
 
   it('parâmetros fora do caminho não vão para a URL', () => {

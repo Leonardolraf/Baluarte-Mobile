@@ -88,7 +88,7 @@ describe('apiAuthRepository.signIn', () => {
     expect(mockSecureStore.setItemAsync).not.toHaveBeenCalled();
   });
 
-  it('Colaborador é barrado pelo RBAC e a sessão é encerrada', async () => {
+  it('Colaborador entra: guarda o token e não encerra a sessão', async () => {
     fetchMock
       .mockResolvedValueOnce(
         reply(200, {
@@ -101,16 +101,16 @@ describe('apiAuthRepository.signIn', () => {
           status: 'sucesso',
           dados: { id: 'u-9', nome: 'João', email: 'joao@baluarte.test', perfil: 'Colaborador' },
         }),
-      )
-      .mockResolvedValueOnce(reply(200, { status: 'sucesso' })); // logout
+      );
 
     const result = await apiAuthRepository.signIn('joao@baluarte.test', 'segredo123');
 
-    expect(result).toEqual({
-      ok: false,
-      error: 'O perfil Colaborador não tem acesso às campanhas neste app.',
-    });
-    expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith('baluarte.token');
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.user.role).toBe('collaborator');
+    expect(mockSecureStore.setItemAsync).toHaveBeenCalledWith('baluarte.token', 'jwt-col');
+    expect(mockSecureStore.deleteItemAsync).not.toHaveBeenCalled();
+    // Só /login e /me: nenhum POST /auth/logout.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('erro de rede vira mensagem amigável, sem lançar', async () => {
@@ -164,6 +164,36 @@ describe('apiAuthRepository.signIn', () => {
 });
 
 describe('apiAuthRepository.restoreSession', () => {
+  it('Colaborador volta logado na reabertura e o token fica', async () => {
+    mockSecureStore.getItemAsync.mockResolvedValue('jwt-col');
+    fetchMock.mockResolvedValueOnce(
+      reply(200, {
+        status: 'sucesso',
+        dados: { id: 'u-9', nome: 'João', email: 'joao@baluarte.test', perfil: 'Colaborador' },
+      }),
+    );
+
+    const user = await apiAuthRepository.restoreSession();
+
+    expect(user).toMatchObject({ id: 'u-9', name: 'João', role: 'collaborator' });
+    expect(mockSecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  });
+
+  it('perfil desconhecido volta como Colaborador (o menos privilegiado)', async () => {
+    mockSecureStore.getItemAsync.mockResolvedValue('jwt-x');
+    fetchMock.mockResolvedValueOnce(
+      reply(200, {
+        status: 'sucesso',
+        dados: { id: 'u-7', nome: 'Bia', email: 'bia@baluarte.test', perfil: 'Auditor' },
+      }),
+    );
+
+    const user = await apiAuthRepository.restoreSession();
+
+    expect(user?.role).toBe('collaborator');
+    expect(mockSecureStore.deleteItemAsync).not.toHaveBeenCalled();
+  });
+
   it('ciência pendente (403): MANTÉM o token (sessão válida), devolve null', async () => {
     mockSecureStore.getItemAsync.mockResolvedValue('jwt-abc');
     fetchMock.mockResolvedValueOnce(
